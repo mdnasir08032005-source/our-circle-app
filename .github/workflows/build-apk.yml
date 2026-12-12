@@ -1,0 +1,161 @@
+
+name: Build Our Circle APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create Flutter project
+        run: flutter create --project-name our_circle --platforms=android,web .
+
+      - name: Build Our Circle interface
+        run: |
+          cat > lib/main.dart <<'DART'
+          import 'package:flutter/material.dart';
+
+          void main() => runApp(const OurCircle());
+
+          class OurCircle extends StatelessWidget {
+            const OurCircle({super.key});
+
+            @override
+            Widget build(BuildContext context) {
+              return MaterialApp(
+                debugShowCheckedModeBanner: false,
+                title: 'Our Circle',
+                theme: ThemeData(
+                  colorScheme: ColorScheme.fromSeed(
+                    seedColor: const Color(0xFF087F8C),
+                  ),
+                  useMaterial3: true,
+                ),
+                home: const HomeScreen(),
+              );
+            }
+          }
+
+          class HomeScreen extends StatefulWidget {
+            const HomeScreen({super.key});
+
+            @override
+            State<HomeScreen> createState() => _HomeScreenState();
+          }
+
+          class _HomeScreenState extends State<HomeScreen> {
+            int index = 0;
+
+            final names = [
+              'Home', 'Chats', 'Friends',
+              'Communities', 'Calls', 'Profile'
+            ];
+
+            final icons = [
+              Icons.home_rounded,
+              Icons.chat_rounded,
+              Icons.people_rounded,
+              Icons.groups_rounded,
+              Icons.call_rounded,
+              Icons.person_rounded,
+            ];
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                appBar: AppBar(
+                  title: const Text(
+                    'Our Circle',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  actions: [
+                    IconButton(
+                      onPressed: () {},
+                      icon: const Icon(Icons.notifications_none),
+                    ),
+                  ],
+                ),
+                body: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(22),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          icons[index],
+                          size: 65,
+                          color: const Color(0xFF087F8C),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          names[index],
+                          style: const TextStyle(
+                            fontSize: 27,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          index == 0
+                              ? 'Connect Beyond Boundaries'
+                              : '${names[index]} feature is coming soon.',
+                          textAlign: TextAlign.center,
+                        ),
+                        if (index == 0) ...[
+                          const SizedBox(height: 25),
+                          FilledButton.icon(
+                            onPressed: () => setState(() => index = 3),
+                            icon: const Icon(Icons.group_add),
+                            label: const Text('Create a Group'),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: index,
+                  onDestinationSelected: (i) =>
+                      setState(() => index = i),
+                  destinations: List.generate(
+                    6,
+                    (i) => NavigationDestination(
+                      icon: Icon(icons[i]),
+                      label: names[i],
+                    ),
+                  ),
+                ),
+              );
+            }
+          }
+          DART
+
+      - name: Build Android APK
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: our-circle-test-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+          
