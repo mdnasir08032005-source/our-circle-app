@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "492574092103",
+    "project_id": "our-circle-01",
+    "storage_bucket": "our-circle-01.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:492574092103:android:0e82b86a9df799d7e33a62",
+        "android_client_info": {
+          "package_name": "com.nasirstudio.ourcircle"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD2HKL4jOyc28MkV_2zE1xqpjkrMOrrL20"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
